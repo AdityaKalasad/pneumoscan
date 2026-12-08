@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PneumoScan AI — Upload X-ray</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{min-height:100%;background:#141414;color:#f2f2f2;font-family:'Space Grotesk',system-ui,sans-serif}
+  #bgc{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  .bg{position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.035),transparent 55%),
+               radial-gradient(ellipse at 100% 100%,rgba(70,110,170,.16),transparent 40%),
+               radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6) 100%)}
+  nav{position:relative;display:flex;align-items:center;justify-content:space-between;padding:24px 56px;z-index:5}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:#fff;text-decoration:none}
+  .logo i{width:28px;height:28px;border-radius:8px;border:1.5px solid #fff;display:grid;place-items:center}
+  .logo i::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
+  .links{display:flex;gap:40px;font-size:15px;font-weight:500}
+  .links a{color:#d0d0d0;text-decoration:none}
+  .links a.on,.links a:hover{color:#fff}
+  .links a.on{border-bottom:1px solid #fff;padding-bottom:4px}
+  .navbtn{font-size:13px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.3);color:#fff;background:rgba(255,255,255,.06)}
+
+  main{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:6px 40px 40px}
+  .head{text-align:center;margin-bottom:26px}
+  .tag{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:3px;color:#cfcfcf;margin-bottom:12px}
+  h1{font-size:clamp(32px,3.6vw,48px);font-weight:600;letter-spacing:-1.2px;color:#fff}
+  .head p{margin-top:10px;color:#c9c9c9;font-size:16px}
+
+  .stepper{display:flex;align-items:center;justify-content:center;gap:0;margin:0 auto 28px;max-width:560px}
+  .st{display:flex;align-items:center;gap:10px;font-size:14px;color:#9a9a9a;white-space:nowrap}
+  .st .n{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:#bdbdbd;transition:.4s}
+  .st.on{color:#fff}.st.on .n{background:#fff;color:#111;border-color:#fff;box-shadow:0 0 22px rgba(255,255,255,.35)}
+  .st.done .n{background:transparent;color:#fff;border-color:#fff}
+  .bar{flex:1;height:1px;background:rgba(255,255,255,.18);margin:0 16px;position:relative;overflow:hidden}
+  .bar i{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .8s}
+  .bar.fill i{transform:scaleX(1)}
+
+  .grid{display:grid;grid-template-columns:1fr 330px;gap:22px}
+  .card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.12);border-radius:20px;backdrop-filter:blur(10px)}
+  .stage{position:relative;height:470px;overflow:hidden}
+
+  /* dropzone */
+  #drop{position:absolute;inset:18px;border:1.5px dashed rgba(255,255,255,.28);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;transition:.3s;text-align:center;padding:20px}
+  #drop:hover,#drop.over{border-color:#fff;background:rgba(255,255,255,.04);box-shadow:inset 0 0 60px rgba(255,255,255,.05)}
+  .icon{width:78px;height:78px;border-radius:50%;border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;position:relative}
+  .icon::before{content:"";position:absolute;inset:-10px;border-radius:50%;border:1px solid rgba(255,255,255,.12);animation:ring 2.4s ease-out infinite}
+  .icon svg{width:30px;height:30px}
+  #drop h3{font-size:21px;font-weight:600;color:#fff}
+  #drop p{font-size:14px;color:#bdbdbd}
+  #drop p u{color:#fff;text-decoration-color:rgba(255,255,255,.5);text-underline-offset:3px}
+  .chips{display:flex;gap:8px;margin-top:4px}
+  .chips span{font-family:'JetBrains Mono',monospace;font-size:11px;color:#d0d0d0;border:1px solid rgba(255,255,255,.18);padding:5px 10px;border-radius:999px}
+  .sample{margin-top:6px;font-size:13px;color:#e8e8e8;background:none;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 16px;cursor:pointer;font-family:inherit}
+  .sample:hover{background:rgba(255,255,255,.08)}
+
+  /* preview */
+  #prev{position:absolute;inset:0;display:none}
+  #prev.show{display:block}
+  #imgc,#pc{position:absolute;inset:0;width:100%;height:100%}
+  #scan{position:absolute;left:0;right:0;height:2px;top:0;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 24px 6px rgba(255,255,255,.35);display:none}
+  .corner{position:absolute;width:22px;height:22px;border-color:rgba(255,255,255,.7);border-style:solid;border-width:0}
+  .c1{top:16px;left:16px;border-top-width:1.5px;border-left-width:1.5px}.c2{top:16px;right:16px;border-top-width:1.5px;border-right-width:1.5px}
+  .c3{bottom:16px;left:16px;border-bottom-width:1.5px;border-left-width:1.5px}.c4{bottom:16px;right:16px;border-bottom-width:1.5px;border-right-width:1.5px}
+  .fileinfo{position:absolute;left:18px;right:18px;bottom:18px;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:rgba(15,15,15,.82);border:1px solid rgba(255,255,255,.15);font-size:13px}
+  .fileinfo b{color:#fff;font-weight:500}
+  .fileinfo span{color:#bdbdbd;font-family:'JetBrains Mono',monospace;font-size:11px}
+  .fileinfo button{background:none;border:none;color:#e0e0e0;cursor:pointer;font-family:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+  #done{position:absolute;top:18px;left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:#fff;color:#111;font-size:13px;font-weight:600;display:none}
+
+  /* side */
+  .side{padding:24px;display:flex;flex-direction:column;gap:18px}
+  .side h4{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;color:#d6d6d6;font-weight:500}
+  .tips{list-style:none;display:flex;flex-direction:column;gap:12px}
+  .tips li{font-size:14px;color:#e2e2e2;display:flex;gap:10px;line-height:1.45}
+  .tips li::before{content:"";flex:0 0 6px;height:6px;border-radius:50%;background:#fff;margin-top:7px;box-shadow:0 0 8px #fff}
+  .sep{height:1px;background:rgba(255,255,255,.1)}
+  .tasks{display:flex;flex-direction:column;gap:11px}
+  .task{display:flex;justify-content:space-between;font-size:14px;color:#8f8f8f;transition:.3s}
+  .task em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px}
+  .task.run{color:#fff}.task.run em::after{content:"…";animation:blink 1s infinite}
+  .task.ok{color:#e6e6e6}.task.ok em{color:#fff}
+  .prog{height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+  .prog i{display:block;height:100%;width:0;background:#fff;box-shadow:0 0 12px #fff;transition:width .25s}
+  .pct{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:12px;color:#d0d0d0}
+  .go{width:100%;padding:15px;border-radius:999px;border:none;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;background:#fff;color:#111;box-shadow:0 0 34px rgba(255,255,255,.22);transition:.3s}
+  .go:disabled{background:rgba(255,255,255,.12);color:#8a8a8a;box-shadow:none;cursor:not-allowed}
+  .note{font-size:12px;color:#a8a8a8;line-height:1.5;text-align:center}
+
+  @keyframes ring{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.35);opacity:0}}
+  @keyframes blink{50%{opacity:.2}}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}.links,.navbtn{display:none}nav{padding:20px 24px}main{padding:0 18px 40px}.stage{height:400px}.st span{display:none}}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+<div class="bg"></div>
+
+<nav>
+  <a class="logo" href="/"><i></i>PneumoScan AI</a>
+  <div class="links"><a href="/">Home</a><a class="on" href="/upload">Upload X-ray</a><a href="/results">Results</a><a href="/care">Care Guide</a></div>
+  <div class="navbtn">Minor Project · SDM College</div>
+</nav>
+
+<main>
+  <div class="head">
+    <div class="tag">STEP 01 · UPLOAD</div>
+    <h1>Upload a chest X-ray</h1>
+    <p>A frontal chest X-ray works best. It is analysed by our ResNet50 model.</p>
+  </div>
+
+  <div class="stepper">
+    <div class="st on" id="s1"><div class="n">01</div><span>Upload</span></div>
+    <div class="bar" id="b1"><i></i></div>
+    <div class="st" id="s2"><div class="n">02</div><span>Analyze</span></div>
+    <div class="bar" id="b2"><i></i></div>
+    <div class="st" id="s3"><div class="n">03</div><span>Results</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="card stage" id="stage">
+      <label id="drop">
+        <input type="file" id="file" accept="image/png,image/jpeg" hidden>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+        <h3>Drag &amp; drop your X-ray here</h3>
+        <p>or <u>browse files</u> from your computer</p>
+        <div class="chips"><span>JPG</span><span>PNG</span><span>MAX 10 MB</span></div>
+              </label>
+
+      <div id="prev">
+        <canvas id="imgc"></canvas>
+        <canvas id="pc"></canvas>
+        <div id="scan"></div>
+        <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+        <div id="done">✓ Analysis complete</div>
+        <div class="fileinfo"><div><b id="fname">xray.png</b> <span id="fmeta"></span></div><button id="rm" type="button">Remove</button></div>
+      </div>
+    </div>
+
+    <div class="card side">
+      <h4>FOR BEST RESULTS</h4>
+      <ul class="tips">
+        <li>Use a frontal (PA or AP) chest X-ray</li>
+        <li>Make sure the whole chest is visible</li>
+        <li>Clear image, at least 512 × 512 px</li>
+      </ul>
+      <div class="sep"></div>
+      <h4>ANALYSIS</h4>
+      <div class="tasks">
+        <div class="task" id="t1"><span>Preprocessing image</span><em>waiting</em></div>
+        <div class="task" id="t2"><span>Running ResNet50 model</span><em>waiting</em></div>
+        <div class="task" id="t3"><span>Generating heatmap</span><em>waiting</em></div>
+      </div>
+      <div class="prog"><i id="pg"></i></div>
+      <div class="pct"><span id="pstat">Waiting for image</span><span id="pnum">0%</span></div>
+      <button class="go" id="go" disabled>Analyze X-ray →</button>
+      <div class="note">For academic demonstration only.<br>Not a substitute for a doctor's diagnosis.</div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ---------- background constellation + drifting dust ---------- */
+const bg=document.getElementById('bgc'),bx=bg.getContext('2d');let BW,BH;
+function bres(){const d=Math.min(devicePixelRatio||1,2);BW=innerWidth;BH=innerHeight;bg.width=BW*d;bg.height=BH*d;bx.setTransform(d,0,0,d,0,0);}
+addEventListener('resize',bres);bres();
+const R=Math.random,NODES=[...Array(24)].map(()=>({x:R()*BW,y:R()*BH,vx:(R()-.5)*.15,vy:(R()-.5)*.15}));
+const DUST=[...Array(260)].map(()=>({x:R()*BW,y:R()*BH,s:R()*1.3+.3,v:R()*.2+.05,a:R()*.5+.1}));
+(function bl(){bx.clearRect(0,0,BW,BH);
+  for(const d of DUST){d.y-=d.v;if(d.y<0){d.y=BH;d.x=R()*BW;}bx.fillStyle='rgba(255,255,255,'+d.a+')';bx.fillRect(d.x,d.y,d.s,d.s);}
+  for(const n of NODES){n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>BW)n.vx*=-1;if(n.y<0||n.y>BH)n.vy*=-1;}
+  for(let i=0;i<NODES.length;i++){const a=NODES[i];bx.fillStyle='rgba(160,170,175,.45)';bx.beginPath();bx.arc(a.x,a.y,2.4,0,6.283);bx.fill();
+    for(let j=i+1;j<NODES.length;j++){const b=NODES[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<230){bx.strokeStyle='rgba(150,160,165,'+(.2*(1-d/230))+')';bx.beginPath();bx.moveTo(a.x,a.y);bx.lineTo(b.x,b.y);bx.stroke();}}}
+  requestAnimationFrame(bl);})();
+
+/* ---------- elements ---------- */
+const $=id=>document.getElementById(id);
+const drop=$('drop'),file=$('file'),prev=$('prev'),imgc=$('imgc'),pc=$('pc'),ic=imgc.getContext('2d'),px=pc.getContext('2d');
+let img=null,busy=false,curFile=null;
+
+function sizeCanvases(){const r=$('stage').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+  for(const c of[imgc,pc]){c.width=r.width*d;c.height=r.height*d;c.getContext('2d').setTransform(d,0,0,d,0,0);}return r;}
+let box={x:0,y:0,w:0,h:0};
+function drawImg(alpha=1){const r=sizeCanvases();ic.clearRect(0,0,r.width,r.height);if(!img)return;
+  const s=Math.min((r.width-60)/img.width,(r.height-110)/img.height);const w=img.width*s,h=img.height*s;
+  box={x:(r.width-w)/2,y:24+(r.height-90-h)/2,w,h};ic.globalAlpha=alpha;ic.drawImage(img,box.x,box.y,w,h);ic.globalAlpha=1;}
+addEventListener('resize',()=>{if(img&&!busy)drawImg();});
+
+function load(src,name,meta){const im=new Image();im.onload=()=>{img=im;drop.style.display='none';prev.classList.add('show');
+  $('fname').textContent=name;$('fmeta').textContent=meta||(im.width+'×'+im.height);drawImg();
+  $('go').disabled=false;$('pstat').textContent='Ready to analyze';};im.src=src;}
+
+file.onchange=e=>{const f=e.target.files[0];if(f)readFile(f);};
+function readFile(f){curFile=f;if(!/image\/(png|jpeg)/.test(f.type))return alert('Please upload a JPG or PNG image');
+  const rd=new FileReader();rd.onload=()=>load(rd.result,f.name,(f.size/1024/1024).toFixed(2)+' MB');rd.readAsDataURL(f);}
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)readFile(f);});
+
+$('rm').onclick=()=>{if(busy)return;img=null;prev.classList.remove('show');drop.style.display='flex';file.value='';
+  $('go').disabled=true;$('pstat').textContent='Waiting for image';$('pnum').textContent='0%';$('pg').style.width='0';$('done').style.display='none';
+  ['t1','t2','t3'].forEach(t=>{$(t).className='task';$(t).querySelector('em').textContent='waiting';});
+  ['s2','s3'].forEach(s=>$(s).className='st');$('s1').className='st on';$('b1').className='bar';$('b2').className='bar';$('go').textContent='Analyze X-ray →';delete $('go').dataset.state;};
+
+/* ---------- analysis animation: image dissolves into particles and re-forms ---------- */
+$('go').onclick=()=>{if($('go').dataset.state==='done'){location.href='/results';return;}
+  if(busy||!img)return;busy=true;$('go').disabled=true;$('done').style.display='none';
+  $('s1').className='st done';$('b1').className='bar fill';$('s2').className='st on';
+  drawImg(1);
+  // sample bright pixels
+  const r=pc.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+  const data=ic.getImageData(0,0,imgc.width,imgc.height).data,P=[];const step=Math.max(3,Math.round(Math.sqrt(box.w*box.h/9000)));
+  for(let y=box.y;y<box.y+box.h;y+=step)for(let x=box.x;x<box.x+box.w;x+=step){
+    const i=((Math.round(y*d))*imgc.width+Math.round(x*d))*4,b=(data[i]+data[i+1]+data[i+2])/3;
+    if(b>45)P.push({x,y,b:b/255,a:Math.random()*6.283,s:Math.random()*60+20});}
+  let result=null,failed=null;
+  const fd=new FormData();fd.append('file',curFile);
+  fetch('/api/predict',{method:'POST',body:fd}).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||'Server error');result=j;})).catch(e=>failed=e.message||'Could not reach the server');
+  const T=4500,t0=performance.now(),cx=box.x+box.w/2,cy=box.y+box.h/2;
+  const scan=$('scan');scan.style.display='block';
+  const tasks=[['t1',0,.25],['t2',.25,.75],['t3',.75,1]];
+  (function an(now){let p=Math.min(1,(now-t0)/T);if(p>0.94&&!result)p=0.94;
+    if(failed){fail(failed);return;}
+    px.clearRect(0,0,r.width,r.height);
+    // image fades while particles float
+    const disp=Math.sin(Math.min(1,p/0.92)*Math.PI);            // 0→1→0
+    drawImg(1-disp*0.8);
+    px.globalCompositeOperation='lighter';
+    for(const q of P){const k=disp*q.s*(0.6+0.4*Math.sin(now/600+q.a));
+      const dx=q.x-cx,dy=q.y-cy,l=Math.hypot(dx,dy)+1;
+      const x=q.x+dx/l*k*0.6+Math.cos(q.a+now/900)*k*0.4,y=q.y+dy/l*k*0.6+Math.sin(q.a+now/900)*k*0.4;
+      px.fillStyle='rgba(255,255,255,'+(q.b*0.9*disp+0.05)+')';px.fillRect(x,y,1.6,1.6);}
+    px.globalCompositeOperation='source-over';
+    // scan line
+    const sy=box.y+((now-t0)/1300%1)*box.h;scan.style.top=sy+'px';scan.style.left=box.x+'px';scan.style.right=(r.width-box.x-box.w)+'px';
+    // progress UI
+    const pct=Math.round(p*100);$('pg').style.width=pct+'%';$('pnum').textContent=pct+'%';
+    for(const[id,a,b]of tasks){const el=$(id),em=el.querySelector('em');
+      if(p>=b){el.className='task ok';em.textContent='done ✓';}else if(p>=a){el.className='task run';em.textContent='running';$('pstat').textContent=el.firstChild.textContent;}}
+    if(p<1)requestAnimationFrame(an);else finish();})(t0);
+  function fail(msg){busy=false;scan.style.display='none';px.clearRect(0,0,r.width,r.height);drawImg(1);
+    $('pstat').textContent='Error: '+msg;$('pg').style.width='0';$('pnum').textContent='0%';
+    ['t1','t2','t3'].forEach(t=>{$(t).className='task';$(t).querySelector('em').textContent='waiting';});
+    $('s2').className='st';$('b1').className='bar';$('s1').className='st on';$('go').disabled=false;}
+  function finish(){busy=false;scan.style.display='none';px.clearRect(0,0,r.width,r.height);drawImg(1);
+    try{sessionStorage.setItem('pneumo_result',JSON.stringify(result));}catch(e){}
+    $('done').textContent='✓ '+(result.label==='PNEUMONIA'?'Pneumonia detected':'Normal')+' · '+Math.round(result.confidence*100)+'% confidence';
+    $('done').style.display='block';$('pstat').textContent='Complete';
+    $('s2').className='st done';$('b2').className='bar fill';$('s3').className='st on';
+    const g=$('go');g.disabled=false;g.textContent='View results →';g.dataset.state='done';}
+};
+</script>
+</body>
+</html>

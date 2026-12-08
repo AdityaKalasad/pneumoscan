@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PneumoScan AI — Care Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{min-height:100%;background:#141414;color:#f2f2f2;font-family:'Space Grotesk',system-ui,sans-serif}
+  #bgc{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  .bg{position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.035),transparent 55%),
+               radial-gradient(ellipse at 100% 100%,rgba(70,110,170,.16),transparent 40%),
+               radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6) 100%)}
+  nav{position:relative;display:flex;align-items:center;justify-content:space-between;padding:24px 56px;z-index:5}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:#fff;text-decoration:none}
+  .logo i{width:28px;height:28px;border-radius:8px;border:1.5px solid #fff;display:grid;place-items:center}
+  .logo i::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
+  .links{display:flex;gap:40px;font-size:15px;font-weight:500}
+  .links a{color:#d0d0d0;text-decoration:none}
+  .links a.on,.links a:hover{color:#fff}
+  .links a.on{border-bottom:1px solid #fff;padding-bottom:4px}
+  .navbtn{font-size:13px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.3);color:#fff;background:rgba(255,255,255,.06)}
+
+  main{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:6px 40px 60px}
+  .head{text-align:center;margin-bottom:26px}
+  .tag{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:3px;color:#cfcfcf;margin-bottom:12px}
+  h1{font-size:clamp(32px,3.6vw,48px);font-weight:600;letter-spacing:-1.2px;color:#fff}
+  .head p{margin:10px auto 0;color:#c9c9c9;font-size:16px;max-width:640px;line-height:1.55}
+
+  .status{display:none;margin:0 auto 24px;max-width:760px;padding:14px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);font-size:14px;color:#e6e6e6;text-align:center}
+  .status.pos{border-color:rgba(255,154,92,.55);background:rgba(255,154,92,.07)}
+  .status b{color:#fff}.status.pos b{color:#ff9a5c}
+
+  .tabs{display:flex;gap:6px;background:rgba(255,255,255,.06);padding:5px;border-radius:999px;width:max-content;margin:0 auto 28px;border:1px solid rgba(255,255,255,.1)}
+  .tabs button{background:none;border:none;color:#d0d0d0;font-family:inherit;font-size:15px;font-weight:500;padding:11px 22px;border-radius:999px;cursor:pointer;transition:.25s}
+  .tabs button.on{background:#fff;color:#111;box-shadow:0 0 24px rgba(255,255,255,.25)}
+  .panel{display:none;animation:up .6s ease both}.panel.on{display:block}
+
+  .card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.12);border-radius:20px;backdrop-filter:blur(10px)}
+  .alert{display:flex;gap:22px;padding:24px 26px;margin-bottom:22px;border-color:rgba(255,110,80,.5);background:rgba(255,90,60,.06)}
+  .alert .ic{flex:0 0 52px;height:52px;border-radius:14px;border:1px solid rgba(255,120,90,.6);display:grid;place-items:center;font-size:24px;color:#ff8a6a;animation:pulse 2s infinite}
+  .alert h3{font-size:19px;color:#fff;margin-bottom:6px}
+  .alert p{font-size:14px;color:#d8d8d8;margin-bottom:12px}
+  .signs{display:flex;flex-wrap:wrap;gap:8px}
+  .signs span{font-size:13px;color:#ffd9cc;border:1px solid rgba(255,130,100,.4);padding:6px 12px;border-radius:999px;background:rgba(255,90,60,.06)}
+  .call{margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#fff}
+  .call b{font-size:16px;color:#ff9a7a;margin:0 4px}
+
+  .sec{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;color:#d6d6d6;margin:28px 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .item{padding:22px;transition:.3s}
+  .item:hover{border-color:rgba(255,255,255,.35);transform:translateY(-3px);background:rgba(255,255,255,.055)}
+  .item .n{font-family:'JetBrains Mono',monospace;font-size:12px;color:#9a9a9a;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+  .item .n em{font-style:normal;font-size:22px}
+  .item h4{font-size:17px;font-weight:600;color:#fff;margin-bottom:8px;line-height:1.25}
+  .item p{font-size:14px;color:#c9c9c9;line-height:1.55}
+  .item.key{border-color:rgba(255,154,92,.45)}
+  .item.key .n{color:#ff9a5c}
+
+  .recover{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .tl{padding:20px 22px;position:relative}
+  .tl b{display:block;font-family:'JetBrains Mono',monospace;font-size:12px;color:#ff9a5c;letter-spacing:1px;margin-bottom:8px}
+  .tl h4{font-size:16px;color:#fff;margin-bottom:6px}
+  .tl p{font-size:14px;color:#c9c9c9;line-height:1.5}
+
+  .cta{display:flex;justify-content:center;gap:12px;margin-top:34px;flex-wrap:wrap}
+  .go{padding:14px 26px;border-radius:999px;font-weight:600;font-size:15px;background:#fff;color:#111;text-decoration:none;box-shadow:0 0 30px rgba(255,255,255,.2)}
+  .ghost{padding:13px 24px;border-radius:999px;font-weight:500;font-size:14px;color:#fff;border:1px solid rgba(255,255,255,.3);text-decoration:none;background:none;font-family:inherit;cursor:pointer}
+  .note{margin-top:22px;text-align:center;font-size:12px;color:#a8a8a8;line-height:1.6}
+
+  @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,110,80,.12)}}
+  @media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.recover{grid-template-columns:1fr}}
+  @media(max-width:920px){.links,.navbtn{display:none}nav{padding:20px 24px}main{padding:0 18px 40px}}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}.alert{flex-direction:column}.tabs button{padding:10px 14px;font-size:14px}}
+  @media print{#bgc,.bg,nav,.tabs,.cta{display:none}.panel{display:block!important}body{background:#fff;color:#000}.card{background:#fff;border-color:#ccc}h1,h3,h4{color:#000!important}p,.item p,.tl p{color:#333!important}}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+<div class="bg"></div>
+
+<nav>
+  <a class="logo" href="/"><i></i>PneumoScan AI</a>
+  <div class="links"><a href="/">Home</a><a href="/upload">Upload X-ray</a><a href="/results">Results</a><a class="on" href="/care">Care Guide</a></div>
+  <div class="navbtn">Minor Project · SDM College</div>
+</nav>
+
+<main>
+  <div class="head">
+    <div class="tag">CARE GUIDE</div>
+    <h1>What to do next</h1>
+    <p>Simple, practical steps after your scan, whether pneumonia was detected or not. Always confirm any result with a doctor.</p>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="tabs">
+    <button id="tabA" class="on">If pneumonia is detected</button>
+    <button id="tabB">Stay healthy</button>
+  </div>
+
+  <!-- ============ PANEL A: PNEUMONIA DETECTED ============ -->
+  <section class="panel on" id="panA">
+    <div class="card alert">
+      <div class="ic">!</div>
+      <div>
+        <h3>Get emergency help right away if you notice any of these</h3>
+        <p>Go to the nearest hospital or call an ambulance. Do not wait for an appointment.</p>
+        <div class="signs">
+          <span>Difficulty breathing or breathless at rest</span>
+          <span>Chest pain</span>
+          <span>Bluish lips or fingertips</span>
+          <span>Confusion or extreme drowsiness</span>
+          <span>High fever that won't come down</span>
+          <span>Coughing up blood</span>
+        </div>
+        <div class="call">Ambulance <b>108</b> · Emergency <b>112</b> (India)</div>
+      </div>
+    </div>
+
+    <div class="sec">IMMEDIATE PRECAUTIONS</div>
+    <div class="grid">
+      <div class="card item key"><div class="n">01 <em>🩺</em></div><h4>See a doctor within 24 hours</h4><p>This AI result is a screening aid, not a diagnosis. A doctor will confirm it with an examination and tests.</p></div>
+      <div class="card item key"><div class="n">02 <em>💊</em></div><h4>Take medicines only as prescribed</h4><p>Don't self-medicate with antibiotics. If prescribed, finish the full course even if you feel better.</p></div>
+      <div class="card item"><div class="n">03 <em>🛏️</em></div><h4>Rest properly</h4><p>Avoid heavy work and exercise. Your body needs energy to fight the infection.</p></div>
+      <div class="card item"><div class="n">04 <em>💧</em></div><h4>Drink plenty of fluids</h4><p>Water, warm soups and herbal tea keep you hydrated and help loosen mucus.</p></div>
+      <div class="card item"><div class="n">05 <em>🌡️</em></div><h4>Monitor fever &amp; oxygen</h4><p>Check temperature regularly. If you have a pulse oximeter and it reads below 94%, contact your doctor.</p></div>
+      <div class="card item"><div class="n">06 <em>😷</em></div><h4>Protect people around you</h4><p>Wear a mask, cover coughs and wash hands often. Keep away from infants, elderly and sick people.</p></div>
+      <div class="card item"><div class="n">07 <em>🚭</em></div><h4>Avoid smoke &amp; pollution</h4><p>No smoking. Stay away from cigarette smoke, dust and fumes that irritate the lungs.</p></div>
+      <div class="card item"><div class="n">08 <em>🍲</em></div><h4>Eat light, nutritious food</h4><p>Small, easy-to-digest meals with protein, fruits and vegetables help recovery.</p></div>
+    </div>
+
+    <div class="sec">DURING RECOVERY</div>
+    <div class="recover">
+      <div class="card tl"><b>FIRST FEW DAYS</b><h4>Watch for improvement</h4><p>You should start feeling better within 2–3 days of treatment. If not, or if you feel worse, see your doctor again.</p></div>
+      <div class="card tl"><b>1–4 WEEKS</b><h4>Return slowly</h4><p>Tiredness and cough can last for weeks. Go back to work, college and exercise gradually.</p></div>
+      <div class="card tl"><b>FOLLOW-UP</b><h4>Attend your check-up</h4><p>Your doctor may ask for a follow-up visit or X-ray to confirm your lungs have cleared.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ PANEL B: STAY HEALTHY ============ -->
+  <section class="panel" id="panB">
+    <div class="sec" style="margin-top:0">HABITS THAT PROTECT YOUR LUNGS</div>
+    <div class="grid">
+      <div class="card item"><div class="n">01 <em>💉</em></div><h4>Stay vaccinated</h4><p>Ask your doctor about the pneumococcal vaccine and a yearly flu shot, especially for elderly or high-risk family members.</p></div>
+      <div class="card item"><div class="n">02 <em>🧼</em></div><h4>Wash your hands</h4><p>Wash with soap for 20 seconds, especially before eating and after coughing or sneezing.</p></div>
+      <div class="card item"><div class="n">03 <em>🚭</em></div><h4>Don't smoke</h4><p>Smoking damages the lungs' natural defences. Avoid second-hand smoke too.</p></div>
+      <div class="card item"><div class="n">04 <em>🌫️</em></div><h4>Watch air quality</h4><p>On high-pollution days, limit outdoor activity and wear a well-fitted mask.</p></div>
+      <div class="card item"><div class="n">05 <em>🥗</em></div><h4>Eat a balanced diet</h4><p>Fruits, vegetables, whole grains and protein keep your immune system strong.</p></div>
+      <div class="card item"><div class="n">06 <em>🏃</em></div><h4>Exercise regularly</h4><p>Aim for about 30 minutes of activity on most days, like walking, cycling or sports.</p></div>
+      <div class="card item"><div class="n">07 <em>😴</em></div><h4>Sleep 7–9 hours</h4><p>Good sleep helps your body fight off infections.</p></div>
+      <div class="card item"><div class="n">08 <em>🫁</em></div><h4>Look after your health</h4><p>Keep conditions like asthma or diabetes under control, and don't ignore a cough that lasts weeks.</p></div>
+    </div>
+  </section>
+
+  <div class="cta">
+    <a class="go" href="/upload">Analyze another X-ray →</a>
+    <a class="ghost" href="/results">Back to results</a>
+    <button class="ghost" onclick="window.print()">Print this guide</button>
+  </div>
+  <div class="note">This guide offers general health information for academic demonstration only.<br>It is not medical advice. Always consult a qualified doctor for diagnosis and treatment.</div>
+</main>
+
+<script>
+/* background */
+const bg=document.getElementById('bgc'),bx=bg.getContext('2d');let BW,BH;
+function bres(){const d=Math.min(devicePixelRatio||1,2);BW=innerWidth;BH=innerHeight;bg.width=BW*d;bg.height=BH*d;bx.setTransform(d,0,0,d,0,0);}
+addEventListener('resize',bres);bres();
+const R=Math.random,NODES=[...Array(24)].map(()=>({x:R()*BW,y:R()*BH,vx:(R()-.5)*.15,vy:(R()-.5)*.15}));
+const DUST=[...Array(220)].map(()=>({x:R()*BW,y:R()*BH,s:R()*1.3+.3,v:R()*.2+.05,a:R()*.5+.1}));
+(function bl(){bx.clearRect(0,0,BW,BH);
+  for(const d of DUST){d.y-=d.v;if(d.y<0){d.y=BH;d.x=R()*BW;}bx.fillStyle='rgba(255,255,255,'+d.a+')';bx.fillRect(d.x,d.y,d.s,d.s);}
+  for(const n of NODES){n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>BW)n.vx*=-1;if(n.y<0||n.y>BH)n.vy*=-1;}
+  for(let i=0;i<NODES.length;i++){const a=NODES[i];bx.fillStyle='rgba(160,170,175,.45)';bx.beginPath();bx.arc(a.x,a.y,2.4,0,6.283);bx.fill();
+    for(let j=i+1;j<NODES.length;j++){const b=NODES[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<230){bx.strokeStyle='rgba(150,160,165,'+(.2*(1-d/230))+')';bx.beginPath();bx.moveTo(a.x,a.y);bx.lineTo(b.x,b.y);bx.stroke();}}}
+  requestAnimationFrame(bl);})();
+
+/* tabs */
+const $=id=>document.getElementById(id);
+function show(a){$('tabA').classList.toggle('on',a);$('tabB').classList.toggle('on',!a);$('panA').classList.toggle('on',a);$('panB').classList.toggle('on',!a);}
+$('tabA').onclick=()=>show(true);$('tabB').onclick=()=>show(false);
+
+/* personalise from last result */
+let r=null;try{r=JSON.parse(sessionStorage.getItem('pneumo_result'));}catch(e){}
+const q=new URLSearchParams(location.search).get('tab');
+if(r){const s=$('status');s.style.display='block';
+  if(r.label==='PNEUMONIA'){s.classList.add('pos');s.innerHTML='Your scan suggested <b>signs of pneumonia</b> ('+Math.round(r.confidence*100)+'% confidence). Please follow the steps below and see a doctor.';show(true);}
+  else{s.innerHTML='Your scan looked <b>normal</b> ('+Math.round(r.confidence*100)+'% confidence). Here is how to keep your lungs healthy.';show(false);}}
+if(q==='healthy')show(false);if(q==='pneumonia')show(true);
+</script>
+</body>
+</html>
